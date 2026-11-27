@@ -213,10 +213,56 @@ public class Form1 : Form
         txtRu.Text = w.Russian;
     }
 
-    void AddClick(object? sender, EventArgs e) { }
-    void EditClick(object? sender, EventArgs e) { }
-    void DeleteClick(object? sender, EventArgs e) { }
+    // ---------------- Товчны үйлдлүүд ----------------
+    bool InputsFilled()
+    {
+        if (!string.IsNullOrWhiteSpace(txtEn.Text) &&
+            !string.IsNullOrWhiteSpace(txtMn.Text) &&
+            !string.IsNullOrWhiteSpace(txtRu.Text)) return true;
+
+        Info("Гурван хэлний талбарыг бүгдийг нь бөглөнө үү.");
+        return false;
+    }
+
+    void AddClick(object? sender, EventArgs e)
+    {
+        if (!InputsFilled()) return;
+        Database.Add(txtEn.Text.Trim(), txtMn.Text.Trim(), txtRu.Text.Trim());
+        ClearAll();
+    }
+
+    void EditClick(object? sender, EventArgs e)
+    {
+        if (Selected is not Word w) { Info("Засах үгээ хүснэгтээс сонгоно уу."); return; }
+        if (!InputsFilled()) return;
+        Database.Update(w.Id, txtEn.Text.Trim(), txtMn.Text.Trim(), txtRu.Text.Trim());
+        ClearAll();
+    }
+
+    void DeleteClick(object? sender, EventArgs e)
+    {
+        if (Selected is not Word w) { Info("Устгах үгээ хүснэгтээс сонгоно уу."); return; }
+        if (!Confirm($"\"{w.English}\" үгийг устгах уу?")) return;
+        Database.Delete(w.Id);
+        ClearAll();
+    }
+
     void SaveClick(object? sender, EventArgs e) { }
     void SavedKeyDown(object? sender, KeyEventArgs e) { }
-    void ClearAll() { }
+
+    void ClearAll()
+    {
+        txtEn.Clear();
+        txtMn.Clear();
+        txtRu.Clear();
+        txtSearch.Clear();
+        cmbLang.SelectedIndex = 0;
+        LoadWords();
+    }
+
+    static void Info(string msg) =>
+        MessageBox.Show(msg, "Толь бичиг", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+    static bool Confirm(string msg) =>
+        MessageBox.Show(msg, "Толь бичиг", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
 }
