@@ -247,8 +247,23 @@ public class Form1 : Form
         ClearAll();
     }
 
-    void SaveClick(object? sender, EventArgs e) { }
-    void SavedKeyDown(object? sender, KeyEventArgs e) { }
+    void SaveClick(object? sender, EventArgs e)
+    {
+        if (Selected is not Word w) { Info("Санах үгээ хүснэгтээс сонгоно уу."); return; }
+        if (Database.Save(w)) LoadSaved();
+        else Info("Энэ үгийг аль хэдийн санасан байна.");
+    }
+
+    // Санасан үгийг Delete товчоор хасна
+    void SavedKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Delete || gridSaved.SelectedRows.Count == 0) return;
+        if (gridSaved.SelectedRows[0].Tag is Word w && Confirm($"\"{w.English}\" үгийг санасан жагсаалтаас хасах уу?"))
+        {
+            Database.RemoveSaved(w.Id);
+            LoadSaved();
+        }
+    }
 
     void ClearAll()
     {
