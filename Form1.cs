@@ -158,9 +158,61 @@ public class Form1 : Form
             SortMode = DataGridViewColumnSortMode.NotSortable
         });
 
-    void LoadWords() { }
-    void LoadSaved() { }
-    void ShowSelected() { }
+    // ---------------- Өгөгдөл харуулах ----------------
+    void LoadWords()
+    {
+        string key = txtSearch.Text.Trim();
+        int lang = cmbLang.SelectedIndex;
+        bool Has(string s) => s.Contains(key, StringComparison.CurrentCultureIgnoreCase);
+
+        gridWords.Rows.Clear();
+        var all = Database.GetWords();
+        for (int i = 0; i < all.Count; i++)
+        {
+            Word w = all[i];
+            bool match = key.Length == 0 || lang switch
+            {
+                1 => Has(w.English),
+                2 => Has(w.Mongolian),
+                3 => Has(w.Russian),
+                _ => Has(w.English) || Has(w.Mongolian) || Has(w.Russian)
+            };
+            if (!match) continue;
+
+            int row = gridWords.Rows.Add(i + 1, w.English, w.Mongolian, w.Russian);
+            gridWords.Rows[row].Tag = w;
+        }
+        gridWords.ClearSelection();
+        gridWords.CurrentCell = null;
+        UpdateStatus();
+    }
+
+    void LoadSaved()
+    {
+        gridSaved.Rows.Clear();
+        foreach (Word w in Database.GetSaved())
+        {
+            int row = gridSaved.Rows.Add($"{w.English} - {w.Mongolian} - {w.Russian}");
+            gridSaved.Rows[row].Tag = w;
+        }
+        gridSaved.ClearSelection();
+        UpdateStatus();
+    }
+
+    void UpdateStatus() =>
+        lblStatus.Text = $"Нийт: {Database.GetWords().Count} үг · Санасан: {Database.GetSaved().Count}";
+
+    Word? Selected =>
+        gridWords.SelectedRows.Count > 0 ? gridWords.SelectedRows[0].Tag as Word : null;
+
+    void ShowSelected()
+    {
+        if (Selected is not Word w) return;
+        txtEn.Text = w.English;
+        txtMn.Text = w.Mongolian;
+        txtRu.Text = w.Russian;
+    }
+
     void AddClick(object? sender, EventArgs e) { }
     void EditClick(object? sender, EventArgs e) { }
     void DeleteClick(object? sender, EventArgs e) { }
